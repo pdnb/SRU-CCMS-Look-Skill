@@ -16,7 +16,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
             </p>
           </div>
           <p className="hidden border-t border-white/15 pt-4 text-[13px] leading-relaxed text-white/65 md:block">
-            เข้าระบบเพื่อดูแลเครื่องแม่ข่าย เครือข่าย และบริการไอทีของหน่วยงาน
+            เข้าระบบเพื่อใช้บริการของหน่วยงาน
           </p>
         </div>
         <div className="flex flex-col justify-center px-6 pt-7 pb-6 md:px-11 md:py-10">

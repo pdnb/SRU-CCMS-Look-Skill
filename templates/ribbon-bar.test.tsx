@@ -4,18 +4,23 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RibbonBar } from "@/components/layout/RibbonBar";
 import { visibleNavigation } from "@/config/navigation";
-import { PERMISSION_CODES } from "@/modules/identity/permissions";
 
 const route = vi.hoisted(() => ({ pathname: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => route.pathname }));
 
-const tabs = visibleNavigation(PERMISSION_CODES);
+const tabs = visibleNavigation([
+  "report.view",
+  "document.view",
+  "document.manage",
+  "calendar.view",
+  "user.manage",
+]);
 /** A focused tab also holds Ant Design's own announcement, which CSS hides. */
 const tab = (name: string) => screen.getByRole("tab", { name: new RegExp(`${name}$`) });
 const link = (name: string) => screen.queryByRole("link", { name });
 
 beforeEach(() => {
-  route.pathname = "/assets/123";
+  route.pathname = "/documents/123";
   window.localStorage.clear();
   vi.stubGlobal(
     "ResizeObserver",
@@ -34,9 +39,9 @@ afterEach(() => {
 describe("RibbonBar", () => {
   it("opens the tab of the current page and marks that page", () => {
     render(<RibbonBar tabs={tabs} />);
-    expect(tab("โครงสร้างพื้นฐาน")).toHaveAttribute("aria-selected", "true");
-    expect(link("สินทรัพย์ไอที")).toHaveAttribute("aria-current", "page");
-    expect(link("สถานที่")).not.toHaveAttribute("aria-current");
+    expect(tab("งานเอกสาร")).toHaveAttribute("aria-selected", "true");
+    expect(link("เอกสารทั้งหมด")).toHaveAttribute("aria-current", "page");
+    expect(link("หมวดหมู่")).not.toHaveAttribute("aria-current");
   });
 
   it("falls back to the first tab on a page outside the menu", () => {
@@ -48,19 +53,19 @@ describe("RibbonBar", () => {
   it("switches panels without navigating, and returns to the page's tab afterwards", () => {
     const view = render(<RibbonBar tabs={tabs} />);
     fireEvent.click(tab("ผู้ดูแลระบบ"));
-    expect(link("บันทึกการใช้งาน")).toHaveAttribute("href", "/audit-logs");
-    expect(link("สินทรัพย์ไอที")).toBeNull();
+    expect(link("ตั้งค่า")).toHaveAttribute("href", "/settings");
+    expect(link("เอกสารทั้งหมด")).toBeNull();
 
-    route.pathname = "/network/vlans";
+    route.pathname = "/bookings";
     view.rerender(<RibbonBar tabs={tabs} />);
-    expect(tab("เครือข่าย")).toHaveAttribute("aria-selected", "true");
+    expect(tab("ปฏิทินและการจอง")).toHaveAttribute("aria-selected", "true");
   });
 
   it("moves between tabs with the arrow, Home and End keys", () => {
     render(<RibbonBar tabs={tabs} />);
-    fireEvent.keyDown(tab("โครงสร้างพื้นฐาน"), { key: "ArrowRight" });
-    expect(tab("เครือข่าย")).toHaveFocus();
-    fireEvent.keyDown(tab("เครือข่าย"), { key: "End" });
+    fireEvent.keyDown(tab("งานเอกสาร"), { key: "ArrowRight" });
+    expect(tab("ปฏิทินและการจอง")).toHaveFocus();
+    fireEvent.keyDown(tab("ปฏิทินและการจอง"), { key: "End" });
     expect(tab("ผู้ดูแลระบบ")).toHaveFocus();
     fireEvent.keyDown(tab("ผู้ดูแลระบบ"), { key: "ArrowRight" });
     expect(tab("ภาพรวม")).toHaveFocus();
@@ -69,33 +74,33 @@ describe("RibbonBar", () => {
   it("collapses, remembers it, and peeks a panel until Escape or a click elsewhere", () => {
     const view = render(<RibbonBar tabs={tabs} />);
     fireEvent.click(screen.getByRole("button", { name: "ย่อริบบอน" }));
-    expect(link("สถานที่")).toBeNull();
+    expect(link("หมวดหมู่")).toBeNull();
     view.unmount();
 
     render(<RibbonBar tabs={tabs} />);
-    expect(link("สถานที่")).toBeNull();
-    fireEvent.click(tab("โครงสร้างพื้นฐาน"));
-    expect(link("สถานที่")).not.toBeNull();
+    expect(link("หมวดหมู่")).toBeNull();
+    fireEvent.click(tab("งานเอกสาร"));
+    expect(link("หมวดหมู่")).not.toBeNull();
     fireEvent.keyDown(document, { key: "Escape" });
-    expect(link("สถานที่")).toBeNull();
+    expect(link("หมวดหมู่")).toBeNull();
 
-    fireEvent.click(tab("โครงสร้างพื้นฐาน"));
+    fireEvent.click(tab("งานเอกสาร"));
     fireEvent.pointerDown(document.body);
-    expect(link("สถานที่")).toBeNull();
+    expect(link("หมวดหมู่")).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: "แสดงริบบอน" }));
-    expect(link("สถานที่")).not.toBeNull();
+    expect(link("หมวดหมู่")).not.toBeNull();
   });
 });
 
 describe("visibleNavigation", () => {
   it("leaves out pages, sections and tabs the person may not open", () => {
-    const visible = visibleNavigation(["domain.view"]);
-    expect(visible.map(({ label }) => label)).toEqual(["ภาพรวม", "แอปพลิเคชัน"]);
-    expect(visible[1]?.sections.map(({ label }) => label)).toEqual(["โดเมนและใบรับรอง"]);
+    const visible = visibleNavigation(["document.view"]);
+    expect(visible.map(({ label }) => label)).toEqual(["ภาพรวม", "งานเอกสาร"]);
+    expect(visible[1]?.sections.map(({ label }) => label)).toEqual(["เอกสาร"]);
     expect(visible[1]?.sections[0]?.items.map(({ href }) => href)).toEqual([
-      "/domains",
-      "/certificates",
+      "/documents",
+      "/documents/drafts",
     ]);
   });
 });

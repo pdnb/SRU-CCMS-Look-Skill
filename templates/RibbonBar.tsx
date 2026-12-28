@@ -15,8 +15,8 @@ import {
 import { currentHref, type NavTab, tabOf } from "@/config/navigation";
 import styles from "./RibbonBar.module.css";
 
-const STORAGE_KEY = "sru-im.ribbon.collapsed";
-const CHANGE_EVENT = "sru-im:ribbon";
+const STORAGE_KEY = "my-app.ribbon.collapsed";
+const CHANGE_EVENT = "my-app:ribbon";
 
 /** Kept in memory too, so the ribbon still collapses when storage is blocked. */
 let memoryCollapsed = false;

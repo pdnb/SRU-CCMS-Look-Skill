@@ -45,7 +45,8 @@ original. Where they differ from this file, they win.
 3. Group the menu into **at most 9 short tabs**; old groups become sections inside a tab.
    All tabs must fit at 1280px.
 4. Adapt the templates: `appConfig`, permissions, API calls, storage keys, logo letters (`IM`).
-   `navigation.tsx` is an example of the shape, not a menu to copy.
+   The menu and permissions in `navigation.tsx`, `AppShell.tsx` and the test are
+   sample data; replace them together.
 5. Replace leftover accent and grey utilities, and colors inside charts and maps. Look at the
    remaining hits by hand: categories in legends must stay distinct.
 6. Update tests: a ribbon shows the links of one tab only, so check the full menu in the drawer.

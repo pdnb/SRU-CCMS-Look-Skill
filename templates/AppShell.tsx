@@ -13,11 +13,8 @@ import { NotificationBell } from "@/modules/notifications/components/Notificatio
 import { AppLogo } from "./AppLogo";
 import { RibbonBar } from "./RibbonBar";
 
-/** Notifications are about these things, so nobody else gets any. */
-const NOTIFIED: ReadonlySet<PermissionCode> = new Set([
-  ...(["incident.view", "operation.view", "backup.view", "domain.view", "asset.view"] as const),
-  ...(["maintenance.view", "change.view", "capacity.view", "cost.view", "network.view"] as const),
-]);
+/** Sample data: notifications are about these things, so nobody else gets any. */
+const NOTIFIED: ReadonlySet<PermissionCode> = new Set(["document.view", "calendar.view"] as const);
 
 /** The menu of small screens, where the ribbon does not fit. */
 function DrawerMenu({ tabs, onNavigate }: { tabs: NavTab[]; onNavigate: () => void }) {
